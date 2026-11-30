@@ -10,7 +10,7 @@ export function renderPage(lang, booking, paymentUrl) {
   const book = home + 'booking/';
   const other = (ar ? '/en/' : '/') + (booking ? 'booking/' : '');
   const name = t('منتزه الخور وحديقة الحيوانات', 'Al Khor Park & Zoo');
-  const reserve = t('احجز تذكرتك', 'Book tickets');
+  const reserve = t('احجز دخولك', 'Book tickets');
   const ticket = '<a class="btn apricot" href="' + book + '">' + icon('ticket') + reserve + '</a>';
   const brand = '<a class="brand" href="' + home + '"><img src="/assets/logo.svg" width="51" height="51" alt=""><span><strong>' + t('منتزه الخور','Al Khor Park') + '</strong><small>' + t('وحديقة الحيوانات','& Zoo · Qatar') + '</small></span></a>';
   const nav = [
