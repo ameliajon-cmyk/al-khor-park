@@ -34,6 +34,11 @@ function activatePage() {
   const total = () => Number(field('adults').value) + Number(field('children').value);
   const syncTickets = () => {
     document.getElementById('total').textContent = total().toLocaleString(language);
+    const adultTickets = field('adults');
+    const childTickets = field('children');
+    const amount = adultTickets.valueAsNumber * Number(adultTickets.dataset.price)
+      + childTickets.valueAsNumber * Number(childTickets.dataset.price);
+    document.getElementById('amount').textContent = amount.toLocaleString(language, { maximumFractionDigits: 2 });
     form.querySelectorAll('[data-step="-1"]').forEach(button => {
       button.disabled = Number(field(button.dataset.for).value) <= 0;
     });

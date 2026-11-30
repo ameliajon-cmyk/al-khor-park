@@ -1,5 +1,8 @@
 import { icon } from './icons.mjs';
 
+// Admission prices in Qatari riyals.
+const ticketPrices = { adults: 15, children: 10 };
+
 export function renderPage(lang, booking, paymentUrl) {
   const ar = lang === 'ar';
   const t = (arabic, english) => ar ? arabic : english;
@@ -53,7 +56,14 @@ export function renderPage(lang, booking, paymentUrl) {
   <article>${icon('car')}<h3>${t('المواقف والمواصلات','Parking & transport')}</h3><p>${t('يتسع موقف الزوار لـ700 سيارة، وتوجد محطات حافلات قريبة من المنتزه.','Visitor parking accommodates 700 cars. Bus stops are also available near the park.')}</p></article></div>
   <div class="booking-banner"><div>${icon('ticket')}<h3>${t('تذاكر دخول المنتزه','Park admission tickets')}</h3></div>${ticket}</div></section></main>`;
 
-  const counter = (key, title, start) => `<div class="counter-row"><label for="${key}">${title}</label><div class="stepper" dir="ltr"><button type="button" data-step="-1" data-for="${key}" aria-label="${t('تقليل عدد تذاكر','Remove one ticket for')} ${title}">−</button><input id="${key}" name="${key}" type="number" min="0" value="${start}" readonly><button type="button" data-step="1" data-for="${key}" aria-label="${t('زيادة عدد تذاكر','Add one ticket for')} ${title}">+</button></div></div>`;
+  const currency = t('ريال قطري', 'QAR');
+  const counter = (key, title, start, price) => `<div class="counter-row">
+    <div><label for="${key}">${title}</label><small class="unit-price">${price.toLocaleString(lang)} ${currency}</small></div>
+    <div class="stepper" dir="ltr">
+      <button type="button" data-step="-1" data-for="${key}" aria-label="${t('تقليل عدد تذاكر','Remove one ticket for')} ${title}">−</button>
+      <input id="${key}" name="${key}" type="number" min="0" value="${start}" data-price="${price}" readonly>
+      <button type="button" data-step="1" data-for="${key}" aria-label="${t('زيادة عدد تذاكر','Add one ticket for')} ${title}">+</button>
+    </div></div>`;
   const formPage = `<main id="main" class="wrap book-page">${label('ticket',t('تذاكر الدخول','Admission tickets'))}<h1>${t('احجز زيارتك','Book your visit')}</h1><div class="book-layout">
   <form name="park-booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-payment="${paymentUrl}">
     <input type="hidden" name="form-name" value="park-booking"><input type="hidden" name="reference"><label hidden>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off"></label>
@@ -62,7 +72,14 @@ export function renderPage(lang, booking, paymentUrl) {
     <div class="two"><label class="field">${t('البريد الإلكتروني','Email address')}<input name="email" type="email" autocomplete="email" dir="ltr" required maxlength="254"></label>
     <label class="field">${t('رقم الجوال','Mobile number')}<input name="phone" type="tel" autocomplete="tel" dir="ltr" required maxlength="32" placeholder="+974 1234 5678"></label></div></fieldset>
     <fieldset><legend>${icon('calendar')}${t('موعد الزيارة','Visit date')}</legend><label class="field">${t('اختر تاريخ الزيارة','Choose a date')}<input type="date" name="visit-date" required></label><p class="date-hint" aria-live="polite" id="day"></p><p class="tuesday" id="tuesday" hidden>${tuesday}</p></fieldset>
-    <fieldset><legend>${icon('ticket')}${t('عدد التذاكر','Ticket quantities')}</legend>${counter('adults',t('الكبار','Adults'),1)}${counter('children',t('الصغار دون سن 10 سنوات','Children under 10'),0)}<p class="total">${t('إجمالي التذاكر','Total tickets')} <b id="total" aria-live="polite">1</b></p></fieldset>
+    <fieldset><legend>${icon('ticket')}${t('عدد التذاكر','Ticket quantities')}</legend>
+      ${counter('adults', t('الكبار', 'Adults'), 1, ticketPrices.adults)}
+      ${counter('children', t('الصغار دون سن 10 سنوات', 'Children under 10'), 0, ticketPrices.children)}
+      <div class="ticket-summary">
+        <p class="total">${t('إجمالي التذاكر','Total tickets')} <b id="total" aria-live="polite">1</b></p>
+        <p class="total amount-total">${t('المبلغ الكلي','Total amount')} <strong aria-live="polite" aria-atomic="true"><bdi id="amount">${ticketPrices.adults.toLocaleString(lang)}</bdi> ${currency}</strong></p>
+      </div>
+    </fieldset>
     <p class="payment-note" id="payment-note">${paymentUrl ? t('سنرسل طلب الزيارة ثم ننقلك إلى صفحة الدفع.','We will send your visit request and take you to checkout.') : t('سيتاح الدفع والحجز عند تفعيل رابط الدفع.','Payment and reservations will open when checkout is available.')}</p>
     <button type="submit" class="btn apricot pay" disabled>${icon('card')}${t('المتابعة إلى الدفع','Continue to payment')}</button><p id="form-status" role="status"></p>
   </form><aside class="book-aside"><img src="/assets/hero.jpg" alt=""><div><h2>${name}</h2><p>${icon('pin')}${t('الخور، قطر','Al Khor, Qatar')}</p><hr><h3>${t('ساعات الزيارة','Opening hours')}</h3><p>${t('المنتزه • 8 صباحاً – 10 مساءً','Park • 8 am – 10 pm')}</p><p>${t('حديقة الحيوانات • 8 صباحاً – 6 مساءً','Zoo • 8 am – 6 pm')}</p><hr><p>${tuesday}</p></div></aside></div></main>`;

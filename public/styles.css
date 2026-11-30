@@ -100,7 +100,10 @@ legend{font-size:1.3rem;font-weight:700;margin-bottom:12px;padding:0}legend .ico
 .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .stepper button{background:#eef2e6;color:var(--forest);border:0;width:44px;height:44px;font-size:1.3rem}.stepper button:disabled{color:#8a9684}
 .stepper input{appearance:textfield;-moz-appearance:textfield;background:transparent;color:var(--ink);border:0;text-align:center;width:42px;font-weight:700}.stepper input::-webkit-inner-spin-button{appearance:none}
-.total{background:var(--sage);padding:10px 15px;border-radius:6px;margin-top:18px}
+.unit-price{display:block;font-size:.93rem;color:var(--muted);font-weight:400}
+.ticket-summary{background:var(--sage);padding:0 15px;border-radius:6px;margin-top:18px}
+.ticket-summary .total{margin:0;padding-block:10px;flex-wrap:wrap}
+.amount-total{border-top:1px solid #cbd5c1;font-size:1.14rem}
 .pay{width:100%;margin-top:12px}.pay:disabled{cursor:not-allowed;background:#ece3d4;color:#625a4e}
 .payment-note,.date-hint,#form-status{font-size:1rem}#form-status:not(:empty){padding-top:12px;color:#7c3220}
 .book-aside{overflow:hidden}.book-aside>img{height:215px}.book-aside>div{padding:22px 25px}.book-aside h2{font-size:1.7rem}.book-aside p .icon{vertical-align:middle;margin-inline-end:5px}
