@@ -54,17 +54,17 @@ export function renderPage(lang, booking, paymentUrl) {
   <article>${icon('clock')}<h3>${t('ساعات الزيارة','Opening hours')}</h3><p>${t('المنتزه مفتوح يومياً من 8 صباحاً حتى 10 مساءً. وتستقبل حديقة الحيوانات زوارها من 8 صباحاً حتى 6 مساءً.','The park opens daily from 8 am to 10 pm. The zoo welcomes visitors from 8 am to 6 pm.')}</p><p class="tuesday">${tuesday}</p></article>
   <article>${icon('pin')}<h3>${t('الوصول إلى المنتزه','Getting here')}</h3><p>${t('على شارع الشمال باتجاه مدينة الخور، على بُعد 50 كم من الدوحة. تستغرق الرحلة نحو 40 دقيقة بالسيارة من الدوحة و10 دقائق من مدينة الخور بسيارة خاصة أو أجرة.','Follow Al Shamal Road towards Al Khor, 50 km from Doha. Allow about 40 minutes by car from Doha or 10 minutes by car or taxi from Al Khor city.')}</p></article>
   <article>${icon('car')}<h3>${t('المواقف والمواصلات','Parking & transport')}</h3><p>${t('يتسع موقف الزوار لـ700 سيارة، وتوجد محطات حافلات قريبة من المنتزه.','Visitor parking accommodates 700 cars. Bus stops are also available near the park.')}</p></article></div>
-  <div class="booking-banner"><div>${icon('ticket')}<h3>${t('تذاكر دخول المنتزه','Park admission tickets')}</h3></div>${ticket}</div></section></main>`;
+  <div class="booking-banner"><div>${icon('ticket')}<h3>${t('دخول المنتزه','Park admission tickets')}</h3></div>${ticket}</div></section></main>`;
 
   const currency = t('ريال قطري', 'QAR');
   const counter = (key, title, start, price) => `<div class="counter-row">
     <div><label for="${key}">${title}</label><small class="unit-price">${price.toLocaleString(lang)} ${currency}</small></div>
     <div class="stepper" dir="ltr">
-      <button type="button" data-step="-1" data-for="${key}" aria-label="${t('تقليل عدد تذاكر','Remove one ticket for')} ${title}">−</button>
+      <button type="button" data-step="-1" data-for="${key}" aria-label="${t('تقليل عدد','Remove one ticket for')} ${title}">−</button>
       <input id="${key}" name="${key}" type="number" min="0" value="${start}" data-price="${price}" readonly>
-      <button type="button" data-step="1" data-for="${key}" aria-label="${t('زيادة عدد تذاكر','Add one ticket for')} ${title}">+</button>
+      <button type="button" data-step="1" data-for="${key}" aria-label="${t('زيادة عدد','Add one ticket for')} ${title}">+</button>
     </div></div>`;
-  const formPage = `<main id="main" class="wrap book-page">${label('ticket',t('تذاكر الدخول','Admission tickets'))}<h1>${t('احجز زيارتك','Book your visit')}</h1><div class="book-layout">
+  const formPage = `<main id="main" class="wrap book-page">${label('ticket',t('دخول المنتزه','Admission tickets'))}<h1>${t('احجز زيارتك','Book your visit')}</h1><div class="book-layout">
   <form name="park-booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-payment="${paymentUrl}">
     <input type="hidden" name="form-name" value="park-booking"><input type="hidden" name="reference"><label hidden>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off"></label>
     <fieldset><legend>${icon('user')}${t('بيانات الزائر','Visitor details')}</legend>
@@ -72,17 +72,17 @@ export function renderPage(lang, booking, paymentUrl) {
     <div class="two"><label class="field">${t('البريد الإلكتروني','Email address')}<input name="email" type="email" autocomplete="email" dir="ltr" required maxlength="254"></label>
     <label class="field">${t('رقم الجوال','Mobile number')}<input name="phone" type="tel" autocomplete="tel" dir="ltr" required maxlength="32" placeholder="+974 1234 5678"></label></div></fieldset>
     <fieldset><legend>${icon('calendar')}${t('موعد الزيارة','Visit date')}</legend><label class="field">${t('اختر تاريخ الزيارة','Choose a date')}<input type="date" name="visit-date" required></label><p class="date-hint" aria-live="polite" id="day"></p><p class="tuesday" id="tuesday" hidden>${tuesday}</p></fieldset>
-    <fieldset><legend>${icon('ticket')}${t('عدد التذاكر','Ticket quantities')}</legend>
+    <fieldset><legend>${icon('ticket')}${t('عدد الزوار','Ticket quantities')}</legend>
       ${counter('adults', t('الكبار', 'Adults'), 1, ticketPrices.adults)}
       ${counter('children', t('الصغار دون سن 10 سنوات', 'Children under 10'), 0, ticketPrices.children)}
       <div class="ticket-summary">
-        <p class="total">${t('إجمالي التذاكر','Total tickets')} <b id="total" aria-live="polite">1</b></p>
+        <p class="total">${t('إجمالي عدد الزوار','Total tickets')} <b id="total" aria-live="polite">1</b></p>
         <p class="total amount-total">${t('المبلغ الكلي','Total amount')} <strong aria-live="polite" aria-atomic="true"><bdi id="amount">${ticketPrices.adults.toLocaleString(lang)}</bdi> ${currency}</strong></p>
       </div>
     </fieldset>
     <p class="payment-note" id="payment-note">${paymentUrl ? t('سنرسل طلب الزيارة ثم ننقلك إلى صفحة الدفع.','We will send your visit request and take you to checkout.') : t('سيتاح الدفع والحجز عند تفعيل رابط الدفع.','Payment and reservations will open when checkout is available.')}</p>
     <button type="submit" class="btn apricot pay" disabled>${icon('card')}${t('المتابعة إلى الدفع','Continue to payment')}</button><p id="form-status" role="status"></p>
   </form><aside class="book-aside"><img src="/assets/hero.jpg" alt=""><div><h2>${name}</h2><p>${icon('pin')}${t('الخور، قطر','Al Khor, Qatar')}</p><hr><h3>${t('ساعات الزيارة','Opening hours')}</h3><p>${t('المنتزه • 8 صباحاً – 10 مساءً','Park • 8 am – 10 pm')}</p><p>${t('حديقة الحيوانات • 8 صباحاً – 6 مساءً','Zoo • 8 am – 6 pm')}</p><hr><p>${tuesday}</p></div></aside></div></main>`;
-  const title = booking ? t('حجز التذاكر | ','Book tickets | ') + name : name;
-  return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${t('اكتشف منتزه الخور وحديقة الحيوانات في قطر، وخطّط لزيارتك واحجز تذاكر الدخول.','Explore Al Khor Park & Zoo in Qatar, plan your visit and book admission tickets.')}"><meta name="theme-color" content="#234934"><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head><body><a href="#main" class="skip">${t('انتقل إلى المحتوى','Skip to content')}</a>${header}${booking ? formPage : main}${footer}</body></html>`;
+  const title = booking ? t('حجز الدخول | ','Book tickets | ') + name : name;
+  return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${t('اكتشف منتزه الخور وحديقة الحيوانات في قطر، وخطّط لزيارتك واحجز دخولك.','Explore Al Khor Park & Zoo in Qatar, plan your visit and book admission tickets.')}"><meta name="theme-color" content="#234934"><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head><body><a href="#main" class="skip">${t('انتقل إلى المحتوى','Skip to content')}</a>${header}${booking ? formPage : main}${footer}</body></html>`;
 }
