@@ -84,5 +84,12 @@ export function renderPage(lang, booking, paymentUrl) {
     <button type="submit" class="btn apricot pay" disabled>${icon('card')}${t('المتابعة إلى الدفع','Continue to payment')}</button><p id="form-status" role="status"></p>
   </form><aside class="book-aside"><img src="/assets/hero.jpg" alt=""><div><h2>${name}</h2><p>${icon('pin')}${t('الخور، قطر','Al Khor, Qatar')}</p><hr><h3>${t('ساعات الزيارة','Opening hours')}</h3><p>${t('المنتزه • 8 صباحاً – 10 مساءً','Park • 8 am – 10 pm')}</p><p>${t('حديقة الحيوانات • 8 صباحاً – 6 مساءً','Zoo • 8 am – 6 pm')}</p><hr><p>${tuesday}</p></div></aside></div></main>`;
   const title = booking ? t('حجز الدخول | ','Book tickets | ') + name : name;
-  return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${t('اكتشف منتزه الخور وحديقة الحيوانات في قطر، وخطّط لزيارتك واحجز دخولك.','Explore Al Khor Park & Zoo in Qatar, plan your visit and book admission tickets.')}"><meta name="theme-color" content="#234934"><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head><body><a href="#main" class="skip">${t('انتقل إلى المحتوى','Skip to content')}</a>${header}${booking ? formPage : main}${footer}</body></html>`;
+  return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PQL878B9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${t('اكتشف منتزه الخور وحديقة الحيوانات في قطر، وخطّط لزيارتك واحجز دخولك.','Explore Al Khor Park & Zoo in Qatar, plan your visit and book admission tickets.')}"><meta name="theme-color" content="#234934"><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head><body><a href="#main" class="skip">${t('انتقل إلى المحتوى','Skip to content')}</a>${header}${booking ? formPage : main}${footer}</body></html>`;
 }
