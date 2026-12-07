@@ -1,9 +1,7 @@
 import { icon } from './icons.mjs';
+import { ticketPrices } from './ticket-prices.mjs';
 
-// Admission prices in Qatari riyals.
-const ticketPrices = { adults: 15, children: 10 };
-
-export function renderPage(lang, booking, paymentUrl) {
+export function renderPage(lang, booking) {
   const ar = lang === 'ar';
   const t = (arabic, english) => ar ? arabic : english;
   const home = ar ? '/' : '/en/';
@@ -65,8 +63,8 @@ export function renderPage(lang, booking, paymentUrl) {
       <button type="button" data-step="1" data-for="${key}" aria-label="${t('زيادة عدد','Add one ticket for')} ${title}">+</button>
     </div></div>`;
   const formPage = `<main id="main" class="wrap book-page">${label('ticket',t('دخول المنتزه','Admission tickets'))}<h1>${t('احجز زيارتك','Book your visit')}</h1><div class="book-layout">
-  <form name="park-booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-payment="${paymentUrl}">
-    <input type="hidden" name="form-name" value="park-booking"><input type="hidden" name="reference"><label hidden>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+  <form name="park-booking" method="POST">
+    <label hidden>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off"></label>
     <fieldset><legend>${icon('user')}${t('بيانات الزائر','Visitor details')}</legend>
     <label class="field">${t('الاسم كما يظهر في بطاقة التعريف الشخصية','Full name as shown on your ID')}<input name="full-name" autocomplete="name" required maxlength="160" dir="auto"></label>
     <div class="two"><label class="field">${t('البريد الإلكتروني','Email address')}<input name="email" type="email" autocomplete="email" dir="ltr" required maxlength="254"></label>
@@ -80,7 +78,6 @@ export function renderPage(lang, booking, paymentUrl) {
         <p class="total amount-total">${t('المبلغ الكلي','Total amount')} <strong aria-live="polite" aria-atomic="true"><bdi id="amount">${ticketPrices.adults.toLocaleString(lang)}</bdi> ${currency}</strong></p>
       </div>
     </fieldset>
-    <p class="payment-note" id="payment-note">${paymentUrl ? t('سنرسل طلب الزيارة ثم ننقلك إلى صفحة الدفع.','We will send your visit request and take you to checkout.') : t('سيتاح الدفع والحجز عند تفعيل رابط الدفع.','Payment and reservations will open when checkout is available.')}</p>
     <button type="submit" class="btn apricot pay" disabled>${icon('card')}${t('المتابعة إلى الدفع','Continue to payment')}</button><p id="form-status" role="status"></p>
   </form><aside class="book-aside"><img src="/assets/hero.jpg" alt=""><div><h2>${name}</h2><p>${icon('pin')}${t('الخور، قطر','Al Khor, Qatar')}</p><hr><h3>${t('ساعات الزيارة','Opening hours')}</h3><p>${t('المنتزه • 8 صباحاً – 10 مساءً','Park • 8 am – 10 pm')}</p><p>${t('حديقة الحيوانات • 8 صباحاً – 6 مساءً','Zoo • 8 am – 6 pm')}</p><hr><p>${tuesday}</p></div></aside></div></main>`;
   const title = booking ? t('حجز الدخول | ','Book tickets | ') + name : name;
