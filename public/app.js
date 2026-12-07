@@ -31,6 +31,7 @@ function activatePage() {
   const date = field('visit-date');
   const pay = form.querySelector('.pay');
   const status = document.getElementById('form-status');
+  let attempt;
   const total = () => Number(field('adults').value) + Number(field('children').value);
   const syncTickets = () => {
     document.getElementById('total').textContent = total().toLocaleString(language);
@@ -42,7 +43,7 @@ function activatePage() {
     form.querySelectorAll('[data-step="-1"]').forEach(button => {
       button.disabled = Number(field(button.dataset.for).value) <= 0;
     });
-    pay.disabled = !form.dataset.payment || !total();
+    pay.disabled = Boolean(form.dataset.sending) || !total();
   };
   const syncDate = () => {
     date.min = qatariToday();
@@ -61,7 +62,21 @@ function activatePage() {
   }));
   date.addEventListener('input', syncDate);
   date.addEventListener('focus', syncDate);
-  window.onpageshow = () => { syncDate(); syncTickets(); };
+  function unlockForm() {
+    delete form.dataset.sending;
+    form.querySelectorAll('fieldset').forEach(set => set.disabled = false);
+    syncTickets();
+  }
+  window.onpageshow = event => {
+    if (event.persisted && form.dataset.redirecting) {
+      delete form.dataset.redirecting;
+      attempt = undefined;
+      status.textContent = '';
+      unlockForm();
+    }
+    syncDate();
+    syncTickets();
+  };
   syncDate();
   syncTickets();
 
@@ -74,6 +89,7 @@ function activatePage() {
       const response = await fetch(link.href);
       if (!response.ok) throw new Error('Language page unavailable');
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (form.dataset.sending) return;
       const nextForm = next.forms['park-booking'];
       for (const [key, value] of new FormData(form)) {
         if (nextForm.elements.namedItem(key)) nextForm.elements.namedItem(key).value = value;
@@ -94,7 +110,7 @@ function activatePage() {
   form.addEventListener('input', event => event.target.setCustomValidity?.(''));
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (form.dataset.sending || !form.dataset.payment) return;
+    if (form.dataset.sending || field('bot-field').value) return;
     syncDate();
     const normalizedPhone = phone.value.replace(/[٠-٩]/g, n => n.charCodeAt(0) - 1632)
       .replace(/[۰-۹]/g, n => n.charCodeAt(0) - 1776).replace(/[\s().-]/g, '');
@@ -104,21 +120,30 @@ function activatePage() {
     if (!form.reportValidity() || !total()) return;
     form.dataset.sending = 'true';
     pay.disabled = true;
-    if (!field('reference').value) field('reference').value = crypto.randomUUID();
-    const body = new URLSearchParams(new FormData(form));
-    body.set('phone', normalizedPhone);
-    body.set('full-name', fullName.value.trim());
-    status.textContent = word('جارٍ إرسال طلب الزيارة…','Sending your visit request…');
-    form.querySelectorAll('fieldset').forEach(set => set.disabled = true);
     try {
-      const response = await fetch('/', { method: 'POST', body });
-      if (!response.ok) throw Error('Booking submission failed');
-      location.assign(form.dataset.payment);
+      const booking = {
+        fullName: fullName.value.trim(), email: field('email').value.trim(),
+        adults: field('adults').valueAsNumber, children: field('children').valueAsNumber,
+        visitDate: date.value, language
+      };
+      // A lost response can follow a successful payment creation. Retry the same order.
+      const signature = JSON.stringify(booking);
+      if (attempt?.signature !== signature) attempt = { signature, uuid: crypto.randomUUID() };
+      status.textContent = word('جارٍ الانتقال إلى الدفع…','Opening checkout…');
+      form.querySelectorAll('fieldset').forEach(set => set.disabled = true);
+      const response = await fetch('/.netlify/functions/create-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...booking, uuid: attempt.uuid })
+      });
+      if (response.status !== 201) throw Error('Payment creation failed');
+      const { checkout_url } = await response.json();
+      form.dataset.redirecting = 'true';
+      location.assign(checkout_url);
     } catch {
-      delete form.dataset.sending;
-      form.querySelectorAll('fieldset').forEach(set => set.disabled = false);
-      syncTickets();
-      status.textContent = word('تعذّر إرسال طلب الزيارة. تحقّق من الاتصال وأعد المحاولة.','Could not send the visit request. Check your connection and try again.');
+      delete form.dataset.redirecting;
+      unlockForm();
+      status.textContent = word('تعذّر الاتصال، حاول مرة أخرى','Could not connect. Please try again.');
     }
   });
 }
